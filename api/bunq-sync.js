@@ -93,7 +93,7 @@ export default async function handler(req, res) {
       if (perH && holdingId) logins.push({ naam: 'Holding', key: perH, ctxEntity: holdingId, vast: holdingId });
       if (perW && werkId) logins.push({ naam: 'Werkmaatschappij', key: perW, ctxEntity: werkId, vast: werkId });
     } else if (process.env.BUNQ_API_KEY) {
-      logins.push({ naam: 'Bunq', key: process.env.BUNQ_API_KEY, ctxEntity: entiteiten[0].id, vast: null });
+      logins.push({ naam: 'Bunq', key: process.env.BUNQ_API_KEY, ctxEntity: defaultEntity, vast: null });
     }
     if (logins.length === 0) {
       return res.status(200).json({ ok: false, reden: 'Geen Bunq sleutel. Zet BUNQ_API_KEY in Vercel (of per entiteit BUNQ_API_KEY_HOLDING en BUNQ_API_KEY_WERKMAATSCHAPPIJ).' });
