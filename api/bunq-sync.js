@@ -127,6 +127,22 @@ export default async function handler(req, res) {
         const d30 = new Date(Date.now() - 32 * 86400000).toISOString().slice(0, 10);
         const sindsParam = /^\d{4}-\d{2}-\d{2}$/.test(req.query?.sinds || '') ? req.query.sinds : null;
         const sinds = sindsParam || (maand ? d30 : `${new Date().getFullYear()}-01-01`);
+        // Alleen lezen: betalingen aan de Belastingdienst op alle rekeningen (ook privé),
+        // om te controleren welke aanslagen al betaald zijn. Er wordt niets opgeslagen.
+        if (req.query?.zoek === 'belasting') {
+          const gevonden = [];
+          for (const acc of accounts) {
+            const bet = await listPayments(context, userId, acc.id, { sinds, maxPaginas: 40 });
+            for (const b of bet) {
+              const tekst = `${b.tegenpartij || ''} ${b.omschrijving || ''}`;
+              if (/belastingdienst|8625210|8625214/i.test(tekst)) {
+                gevonden.push({ rekening: acc.beschrijving, iban: acc.iban, datum: b.datum, bedrag: b.bedrag, tegenpartij: b.tegenpartij, omschrijving: b.omschrijving });
+              }
+            }
+          }
+          resultaten.push({ login: login.naam, zoek: 'belasting', sinds, rekeningen: accounts.map((a) => a.beschrijving), gevonden });
+          continue;
+        }
         let nieuw = 0, gebruikt = 0;
         const gebruiktIbans = [];
         for (const acc of accounts) {
